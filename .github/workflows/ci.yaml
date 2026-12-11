@@ -44,6 +44,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build image
-        run: docker build --platform linux/${{ matrix.arch }} --tag codex-manager:ci codex_manager
+        run: docker build --platform linux/${{ matrix.arch }} --build-arg BUILD_FROM=ghcr.io/home-assistant/base:latest --tag codex-manager:ci codex_manager
       - name: Run container smoke tests
         run: tests/container-smoke.sh codex-manager:ci

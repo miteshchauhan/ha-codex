@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Select Node.js 22 on Debian directly in the Dockerfile so Supervisor can build the app with its default build arguments.
+
 ## 0.1.0
 
 - Add Home Assistant OS builds for AMD64 and ARM64 with the official Codex npm CLI.

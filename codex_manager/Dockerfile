@@ -1,11 +1,11 @@
-ARG BUILD_FROM=node:22-bookworm-slim
-FROM ${BUILD_FROM} AS packages
+# Supervisor may supply BUILD_FROM. Both stages require the Debian Node image.
+FROM docker.io/library/node:22-bookworm-slim AS packages
 WORKDIR /packages
 RUN --mount=type=bind,source=package.json,target=/packages/package.json \
     --mount=type=bind,source=package-lock.json,target=/packages/package-lock.json \
     npm ci --ignore-scripts --no-audit --no-fund
 
-FROM ${BUILD_FROM}
+FROM docker.io/library/node:22-bookworm-slim
 WORKDIR /app
 RUN --mount=type=bind,from=packages,source=/packages/node_modules,target=/packages \
     --mount=type=bind,source=.,target=/source \

@@ -13,10 +13,12 @@ def load(path):
 
 repo = load(ROOT / "repository.yaml")
 config = load(ADDON / "config.yaml")
-build = load(ADDON / "build.yaml")
 assert all(repo[key] for key in ("name", "url"))
 assert config["slug"] == ADDON.name
-assert set(config["arch"]) == set(build["build_from"]) == {"amd64", "aarch64"}
+assert set(config["arch"]) == {"amd64", "aarch64"}
+assert not (ADDON / "build.yaml").exists()
+assert [line.split()[1] for line in (ADDON / "Dockerfile").read_text().splitlines()
+        if line.startswith("FROM ")] == ["docker.io/library/node:22-bookworm-slim"] * 2
 assert config["ingress"] and config["panel_admin"]
 assert config["ingress_port"] == 8099 and config["watchdog"].endswith("/health")
 assert config["backup"] == "cold" and config["boot"] == "auto"
