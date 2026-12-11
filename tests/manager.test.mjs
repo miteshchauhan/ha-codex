@@ -130,6 +130,11 @@ test('ingress identity, request verification, and project paths are enforced', a
   const { request, manager } = await serving(t, true);
   assert.equal((await request('/api/status', { as: null })).status, 403);
   assert.equal((await request('/api/status', { extra: { 'X-Remote-User-Groups': 'system-users' } })).status, 403);
+  const qr = await request('/device-sign-in.png');
+  assert.equal(qr.status, 200);
+  assert.equal(qr.headers.get('content-type'), 'image/png');
+  assert.match(qr.headers.get('content-security-policy'), /img-src 'self'/);
+  assert.equal((await request('/device-sign-in.png', { as: null })).status, 403);
   const status = await request('/api/status');
   assert.equal(status.headers.get('cache-control'), 'no-store');
   const { csrf } = await status.json();

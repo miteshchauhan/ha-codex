@@ -18,7 +18,7 @@ const bundle = '/opt/codex-bundled';
 
 function initialize() {
   return { id: 1, method: 'initialize', params: {
-    clientInfo: { name: 'ha-codex-manager', version: '0.1.1' },
+    clientInfo: { name: 'ha-codex-manager', version: '0.1.2' },
     capabilities: { experimentalApi: true },
   } };
 }

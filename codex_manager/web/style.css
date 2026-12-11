@@ -58,6 +58,7 @@ a { color: var(--accent); }
 .badge { font-size: .9rem; text-transform: capitalize; }
 .callout, .notice { padding: 12px; margin: 12px 0 0; }
 .notice { margin: 0 0 16px; }
+.device-qr { display: block; width: 185px; max-width: 100%; height: auto; margin: 0 0 8px; }
 .callout p { margin: 0 0 8px; }
 .code { font: 700 1.25rem monospace; margin-inline-end: 10px; }
 .error { color: var(--error); }

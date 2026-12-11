@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Show a QR code for the official device verification page during ChatGPT sign-in.
+
 ## 0.1.1
 
 - Select Node.js 22 on Debian directly in the Dockerfile so Supervisor can build the app with its default build arguments.

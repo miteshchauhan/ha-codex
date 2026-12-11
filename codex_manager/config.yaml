@@ -1,6 +1,6 @@
 name: Codex Manager
 description: Manage OpenAI Codex CLI and remote control from Home Assistant.
-version: "0.1.1"
+version: "0.1.2"
 slug: codex_manager
 url: https://github.com/miteshchauhan/ha-codex
 arch:

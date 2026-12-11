@@ -4,7 +4,7 @@ Open the dashboard using **Open Web UI** on the add-on page, or show **Codex Man
 
 ## Remote control
 
-1. Choose **Sign in with ChatGPT**, open the verification page, and enter the displayed device code. ChatGPT workspace policy can govern device authorization.
+1. Choose **Sign in with ChatGPT**, scan the QR code or open the verification link, and enter the displayed device code. ChatGPT workspace policy can govern device authorization.
 2. With **Remote control on startup** enabled, Codex Manager starts the managed daemon after sign-in and waits for the remote service to connect. The health indicator tracks the local daemon. The connection badge tracks upstream remote-control status.
 3. Choose **Pair a device** and enter the short-lived code in the Codex remote setup of a supported ChatGPT client. If the code expires, request another.
 4. **Stop** disables remote control and stops the managed daemon. **Restart daemon** stops and starts it. Both can interrupt active remote work. **Sign out** closes dashboard terminals, stops remote control, and asks the CLI to remove its credentials.

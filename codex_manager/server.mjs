@@ -14,6 +14,7 @@ const assets = new Map([
   ['/style.css', ['style.css', 'text/css']],
   ['/dashboard.js', ['dashboard.js', 'text/javascript']],
   ['/xterm.js', ['xterm.js', 'text/javascript']],
+  ['/device-sign-in.png', ['device-sign-in.png', 'image/png']],
   ['/xterm.css', ['xterm.css', 'text/css']],
 ]);
 const protections = {
@@ -21,7 +22,7 @@ const protections = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
   'Cross-Origin-Resource-Policy': 'same-origin',
-  'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'",
+  'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'",
 };
 
 function json(res, status, value) {
@@ -226,7 +227,7 @@ export function createService(manager, trustedPeer) {
         const asset = assets.get(route);
         if (asset && req.method === 'GET') {
           const content = await fs.readFile(path.join(here, 'web', asset[0]));
-          res.writeHead(200, { 'Content-Type': asset[1] + '; charset=utf-8' });
+          res.writeHead(200, { 'Content-Type': asset[1].startsWith('text/') ? asset[1] + '; charset=utf-8' : asset[1] });
           return res.end(content);
         }
         if (req.method === 'GET' && route === '/api/status') {
