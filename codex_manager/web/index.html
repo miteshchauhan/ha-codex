@@ -71,6 +71,7 @@
         </div>
         <div class="buttons">
           <button id="openTerminal" class="primary">Open Codex terminal</button>
+          <button id="openShell" hidden>Open shell</button>
           <button data-project="browse">Browse</button>
           <button data-project="create">Create project</button>
           <button data-project="rename">Rename project</button>
@@ -78,7 +79,7 @@
         </div>
         <ul id="entries" class="entries" hidden></ul>
         <div id="terminalPanel" class="terminal-panel" hidden>
-          <div class="heading"><h3>Codex terminal</h3><button id="closeTerminal">Close terminal</button></div>
+          <div class="heading"><h3 id="terminalTitle">Codex terminal</h3><button id="closeTerminal">Close terminal</button></div>
           <div id="terminal" aria-label="Interactive Codex terminal"></div>
         </div>
       </section>

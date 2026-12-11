@@ -102,6 +102,7 @@ async function status() {
       ['Project workspace', data.workspace],
       ['Shared storage', data.shared ? 'Read-only at /run/codex-shared/share' : 'Off'],
     ]);
+    get('openShell').hidden = !data.shellAccess;
     showEvents(data.events);
     document.querySelectorAll('[data-action]').forEach(button => {
       const action = button.dataset.action;
@@ -193,7 +194,7 @@ function sendTerminal(data = {}) {
       if (result.closed) {
         session = null;
         clearInterval(terminalTimer);
-        terminal.writeln('\r\n[Codex exited]');
+        terminal.writeln('\r\n[Terminal exited]');
       }
     } catch (error) {
       if (id === session) {
@@ -217,11 +218,14 @@ async function closeTerminal() {
   if (id) await request('terminal', { id, close: true });
 }
 
-async function openTerminal() {
+async function openTerminal(mode) {
   if (typeof Terminal !== 'function') throw new Error('Terminal assets did not load.');
   await closeTerminal();
-  const { id } = await request('terminal/open', { project: get('projects').value });
+  const { id } = await request('terminal/open', { project: get('projects').value, mode });
   session = id;
+  const title = mode === 'shell' ? 'Bash shell' : 'Codex terminal';
+  get('terminalTitle').textContent = title;
+  get('terminal').setAttribute('aria-label', title);
   get('terminalPanel').hidden = false;
   terminal = new Terminal({
     cursorBlink: true, fontFamily: 'ui-monospace, monospace', fontSize: 13,
@@ -256,7 +260,8 @@ document.querySelectorAll('[data-action]').forEach(button =>
 document.querySelectorAll('[data-project]').forEach(button =>
   button.addEventListener('click', handle(() => project(button.dataset.project))));
 get('clearPair').addEventListener('click', clearPair);
-get('openTerminal').addEventListener('click', handle(openTerminal));
+get('openTerminal').addEventListener('click', handle(() => openTerminal('codex')));
+get('openShell').addEventListener('click', handle(() => openTerminal('shell')));
 get('closeTerminal').addEventListener('click', handle(closeTerminal));
 get('download').addEventListener('click', handle(async () => {
   const logs = await request('logs', {});

@@ -1,4 +1,4 @@
-"""Relay a PTY over stdio. The child always starts Codex, never a shell."""
+"""Relay a PTY over stdio for a command selected by the manager."""
 
 import base64
 import fcntl
@@ -17,13 +17,13 @@ def resize(fd, cols, rows):
 
 
 def main():
-    directory, node, cli = sys.argv[1:]
+    directory, executable, *args = sys.argv[1:]
     fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     os.fchdir(fd)
     os.close(fd)
     pid, master = pty.fork()
     if pid == 0:
-        os.execv(node, [node, cli])
+        os.execv(executable, [executable, *args])
     resize(master, 100, 28)
 
     def stop(_signum, _frame):

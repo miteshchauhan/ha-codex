@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4
+
+- Add an opt-in Bash shell in the selected project, alongside the Codex terminal.
+
 ## 0.1.3
 
 - Add an opt-in Home Assistant editor workspace for project files. Sign-in and sessions stay in private storage.

@@ -104,7 +104,9 @@ export function createService(manager, trustedPeer) {
     timer.unref();
   }
 
-  async function openTerminal(user, name) {
+  async function openTerminal(user, name, mode = 'codex') {
+    if (mode !== 'codex' && mode !== 'shell') throw bad('Invalid terminal mode.');
+    if (mode === 'shell' && !manager.settings.shell_access) throw bad('Shell access is disabled.', 403);
     const project = name ? await projectPath(manager.workspace, name) : manager.workspace;
     if (terminals.size >= 4) throw bad('The terminal limit has been reached.', 409);
     const cli = path.join(manager.prefix, 'node_modules/@openai/codex/bin/codex.js');
@@ -112,7 +114,10 @@ export function createService(manager, trustedPeer) {
       ...manager.env,
       PATH: path.join(manager.prefix, 'node_modules/.bin') + ':' + manager.env.PATH,
     };
-    const child = spawn('/usr/bin/python3', [path.join(here, 'terminal.py'), project, process.execPath, cli],
+    const command = mode === 'shell'
+      ? ['/bin/bash', '--noprofile', '--norc', '-i']
+      : [process.execPath, cli];
+    const child = spawn('/usr/bin/python3', [path.join(here, 'terminal.py'), project, ...command],
       { env, cwd: here, stdio: ['pipe', 'pipe', 'ignore'] });
     const id = randomUUID();
     const terminal = { child, user, output: Buffer.alloc(0), last: Date.now(), born: Date.now(), closed: false };
@@ -235,7 +240,7 @@ export function createService(manager, trustedPeer) {
             ...manager.state, busy, csrf: tokenFor(user), desired: manager.desired,
             events: manager.events.slice(0, 24), diagnostic,
             pin: manager.settings.version_pin, shared: manager.settings.shared_storage,
-            workspace: manager.workspace,
+            workspace: manager.workspace, shellAccess: manager.settings.shell_access,
           });
         }
         if (req.method !== 'POST') return json(res, 404, { error: 'Unknown route.' });
@@ -250,7 +255,7 @@ export function createService(manager, trustedPeer) {
           case '/api/projects':
             return json(res, 200, data.action ? await projectAction(data) : { projects: await listProjects() });
           case '/api/terminal/open':
-            return json(res, 201, await openTerminal(user, data.project));
+            return json(res, 201, await openTerminal(user, data.project, data.mode));
           case '/api/terminal':
             return json(res, 200, await terminalAction(user, data.id, data));
           case '/api/action': {

@@ -18,7 +18,7 @@ const bundle = '/opt/codex-bundled';
 
 function initialize() {
   return { id: 1, method: 'initialize', params: {
-    clientInfo: { name: 'ha-codex-manager', version: '0.1.3' },
+    clientInfo: { name: 'ha-codex-manager', version: '0.1.4' },
     capabilities: { experimentalApi: true },
   } };
 }
@@ -27,7 +27,7 @@ export function options(input) {
   const defaults = {
     auto_cli_updates: true, auto_daemon_recovery: true, health_check_interval: 30,
     remote_control_startup: true, workspace_directory: 'projects', log_verbosity: 'info',
-    shared_storage: false, expose_projects: false, version_pin: '',
+    shared_storage: false, expose_projects: false, shell_access: false, version_pin: '',
   };
   const result = { ...defaults };
   for (const key of Object.keys(defaults)) {

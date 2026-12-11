@@ -43,6 +43,10 @@ The add-on bundles a known CLI release from the official npm package. Each npm c
 
 **Download logs** exports structured manager events. Upstream stdout, stderr, terminal output, conversation text, credentials, and verification codes are excluded. Native Codex may keep its own private logs and session files. Treat the private data and backups as sensitive.
 
+## Bash shell
+
+Set `shell_access: true` in Configuration and restart the app. In **Projects**, choose a project or **Workspace**, then click **Open shell**. Bash runs in that directory as the add-on's unprivileged Codex user. Anyone with administrator access to this dashboard can use the shell and read files accessible to that user, including its private Codex data.
+
 ## Projects in the Home Assistant editor
 
 Set `expose_projects: true` and restart to use the editor-visible workspace. In an editor that mounts app configurations, open `/addon_configs/<Codex Manager app ID>/workspaces/projects`. Inside Codex Manager the same folder is `/config/workspaces/projects`. If you changed `workspace_directory`, use that name in place of `projects`.

@@ -105,8 +105,8 @@ test('daemon health loop honors authentication, start preference, backoff, and r
   assert.equal(launches, 2);
 });
 
-async function serving(t, accepted) {
-  const manager = new Manager(await isolated(t), options({}));
+async function serving(t, accepted, settings = {}) {
+  const manager = new Manager(await isolated(t), options(settings));
   await fs.mkdir(manager.workspace, { recursive: true });
   const service = createService(manager, () => accepted);
   await new Promise(resolve => service.server.listen(0, resolve));
@@ -166,6 +166,10 @@ test('terminal transports PTY input and output and enforces session ownership', 
   await fs.writeFile(launcher, "process.stdout.write('PTY ready\\n'); process.stdin.on('data', chunk => process.stdout.write(chunk));\n");
   manager.prefix = manager.root;
   const { csrf } = await (await request('/api/status')).json();
+  for (const [mode, status] of [['shell', 403], ['other', 400]]) {
+    const response = await request('/api/terminal/open', { method: 'POST', csrf, data: { mode } });
+    assert.equal(response.status, status);
+  }
   const open = await request('/api/terminal/open', { method: 'POST', csrf, data: {} });
   assert.equal(open.status, 201);
   const { id } = await open.json();
@@ -189,4 +193,28 @@ test('terminal transports PTY input and output and enforces session ownership', 
     await call({ close: true });
   }
   assert.equal((await call({})).status, 404);
+});
+
+test('opt-in Bash terminal executes commands in the selected project', async t => {
+  const { request, manager } = await serving(t, true, { shell_access: true });
+  const project = path.join(manager.workspace, 'shell-project');
+  await fs.mkdir(project);
+  const status = await (await request('/api/status')).json();
+  assert.equal(status.shellAccess, true);
+  const post = (route, data) => request(route, { method: 'POST', csrf: status.csrf, data });
+  const open = await post('/api/terminal/open', { mode: 'shell', project: 'shell-project' });
+  assert.equal(open.status, 201);
+  const { id } = await open.json();
+  try {
+    const send = await post('/api/terminal', { id, input: 'pwd > location.txt\n' });
+    assert.equal(send.status, 200);
+    let cwd;
+    for (let attempt = 0; attempt < 20 && !cwd; attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+      cwd = await fs.readFile(path.join(project, 'location.txt'), 'utf8').catch(() => '');
+    }
+    assert.equal(cwd.trim(), project);
+  } finally {
+    await post('/api/terminal', { id, close: true });
+  }
 });

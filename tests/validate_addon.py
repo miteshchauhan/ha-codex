@@ -29,6 +29,7 @@ assert config["options"].keys() == config["schema"].keys()
 assert config["options"]["auto_cli_updates"]
 assert not config["options"]["shared_storage"]
 assert not config["options"]["expose_projects"]
+assert not config["options"]["shell_access"]
 assert config["map"] == [
     {"type": "app_config", "read_only": False},
     {"type": "share", "read_only": True, "path": "/run/codex-shared/share"}
