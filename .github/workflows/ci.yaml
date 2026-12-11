@@ -1,0 +1,49 @@
+name: Validate add-on
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Lint scripts and run tests
+        run: |
+          npm ci --prefix codex_manager --omit=optional --ignore-scripts --no-audit --no-fund
+          git diff --check HEAD
+          for file in codex_manager/*.mjs codex_manager/web/*.js tests/*.mjs; do node --check "$file"; done
+          sh -n codex_manager/entrypoint.sh
+          sh -n tests/container-smoke.sh
+          python3 -m py_compile codex_manager/terminal.py
+          node --test tests/*.test.mjs
+      - name: Validate Home Assistant metadata
+        run: |
+          python3 -m venv /tmp/codex-validator
+          /tmp/codex-validator/bin/pip install 'PyYAML==6.0.3'
+          /tmp/codex-validator/bin/python tests/validate_addon.py
+
+  docker:
+    name: Docker (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build --platform linux/${{ matrix.arch }} --tag codex-manager:ci codex_manager
+      - name: Run container smoke tests
+        run: tests/container-smoke.sh codex-manager:ci

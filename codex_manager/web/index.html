@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Codex Manager</title>
+  <link rel="stylesheet" href="xterm.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="xterm.js"></script>
+  <script defer src="dashboard.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true">›_</span><h1>Codex Manager</h1></div>
+    <label class="theme">Theme <select id="theme">
+      <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+    </select></label>
+  </header>
+  <main>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <div class="grid">
+      <section aria-labelledby="remote-title">
+        <div class="heading"><h2 id="remote-title">Remote control</h2><span id="remoteBadge" class="badge">Loading</span></div>
+        <dl id="remoteInfo"></dl>
+        <div class="buttons">
+          <button data-action="start" class="primary">Start</button>
+          <button data-action="stop">Stop</button>
+          <button data-action="restart">Restart daemon</button>
+          <button data-action="pair">Pair a device</button>
+        </div>
+        <div id="pairing" class="callout" hidden>
+          <p>Enter this one-time code in a supported ChatGPT client’s Codex remote setup.</p>
+          <output id="pairCode" class="code"></output>
+          <button id="clearPair">Dismiss</button>
+        </div>
+      </section>
+      <section aria-labelledby="account-title">
+        <div class="heading"><h2 id="account-title">ChatGPT account</h2></div>
+        <dl id="accountInfo"></dl>
+        <div class="buttons">
+          <button data-action="signin" class="primary">Sign in with ChatGPT</button>
+          <button data-action="signout">Sign out</button>
+        </div>
+        <div id="device" class="callout" hidden>
+          <p>Open the verification page and enter this one-time code.</p>
+          <p><a href="https://auth.openai.com/codex/device" target="_blank" rel="noopener noreferrer">Open verification page</a></p>
+          <output id="deviceCode" class="code"></output>
+        </div>
+      </section>
+      <section aria-labelledby="software-title">
+        <div class="heading"><h2 id="software-title">Software updates</h2></div>
+        <dl id="versionInfo"></dl>
+        <div class="buttons">
+          <button data-action="check">Check for updates</button>
+          <button data-action="install" class="primary">Install CLI update</button>
+          <button data-action="daemon-update">Update daemon</button>
+        </div>
+      </section>
+      <section aria-labelledby="diagnostics-title">
+        <div class="heading"><h2 id="diagnostics-title">System diagnostics</h2></div>
+        <dl id="systemInfo"></dl>
+        <div class="buttons"><button data-action="diagnostics">Run diagnostics</button></div>
+      </section>
+      <section class="wide" aria-labelledby="projects-title">
+        <div class="heading"><h2 id="projects-title">Projects</h2></div>
+        <div class="project-controls">
+          <label>Project <select id="projects"><option value="">Workspace</option></select></label>
+          <label>New name <input id="projectName" maxlength="64" autocomplete="off"></label>
+        </div>
+        <div class="buttons">
+          <button id="openTerminal" class="primary">Open Codex terminal</button>
+          <button data-project="browse">Browse</button>
+          <button data-project="create">Create project</button>
+          <button data-project="rename">Rename project</button>
+          <button data-project="delete">Delete empty project</button>
+        </div>
+        <ul id="entries" class="entries" hidden></ul>
+        <div id="terminalPanel" class="terminal-panel" hidden>
+          <div class="heading"><h3>Codex terminal</h3><button id="closeTerminal">Close terminal</button></div>
+          <div id="terminal" aria-label="Interactive Codex terminal"></div>
+        </div>
+      </section>
+      <section class="wide" aria-labelledby="activity-title">
+        <div class="heading"><h2 id="activity-title">Recent errors and updates</h2><button id="download">Download logs</button></div>
+        <ul id="events" class="events"></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

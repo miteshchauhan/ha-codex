@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "@openai/codex": "0.177.1",
+    "@xterm/xterm": "5.5.0",
+    "ws": "8.23.2"
+  },
+  "name": "codex-manager",
+  "private": true
+}

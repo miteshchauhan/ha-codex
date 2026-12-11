@@ -1,0 +1,9 @@
+*
+!Dockerfile
+!package.json
+!package-lock.json
+!*.mjs
+!terminal.py
+!entrypoint.sh
+!web/
+!web/*

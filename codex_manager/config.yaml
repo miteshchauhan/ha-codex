@@ -1,0 +1,40 @@
+name: Codex Manager
+description: Manage OpenAI Codex CLI and remote control from Home Assistant.
+version: "0.1.0"
+slug: codex_manager
+url: https://github.com/miteshchauhan/ha-codex
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+init: true
+ingress: true
+ingress_port: 8099
+panel_title: Codex Manager
+panel_icon: mdi:console
+panel_admin: true
+watchdog: "http://[HOST]:[PORT:8099]/health"
+backup: cold
+map:
+  - type: share
+    read_only: true
+    path: /run/codex-shared/share
+options:
+  auto_cli_updates: true
+  auto_daemon_recovery: true
+  health_check_interval: 30
+  remote_control_startup: true
+  workspace_directory: projects
+  log_verbosity: info
+  shared_storage: false
+  version_pin: ""
+schema:
+  auto_cli_updates: bool
+  auto_daemon_recovery: bool
+  health_check_interval: int(10,300)
+  remote_control_startup: bool
+  workspace_directory: str
+  log_verbosity: list(error|info|debug)
+  shared_storage: bool
+  version_pin: str?
