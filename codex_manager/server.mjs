@@ -235,6 +235,7 @@ export function createService(manager, trustedPeer) {
             ...manager.state, busy, csrf: tokenFor(user), desired: manager.desired,
             events: manager.events.slice(0, 24), diagnostic,
             pin: manager.settings.version_pin, shared: manager.settings.shared_storage,
+            workspace: manager.workspace,
           });
         }
         if (req.method !== 'POST') return json(res, 404, { error: 'Unknown route.' });

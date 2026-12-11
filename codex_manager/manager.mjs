@@ -18,7 +18,7 @@ const bundle = '/opt/codex-bundled';
 
 function initialize() {
   return { id: 1, method: 'initialize', params: {
-    clientInfo: { name: 'ha-codex-manager', version: '0.1.2' },
+    clientInfo: { name: 'ha-codex-manager', version: '0.1.3' },
     capabilities: { experimentalApi: true },
   } };
 }
@@ -27,7 +27,7 @@ export function options(input) {
   const defaults = {
     auto_cli_updates: true, auto_daemon_recovery: true, health_check_interval: 30,
     remote_control_startup: true, workspace_directory: 'projects', log_verbosity: 'info',
-    shared_storage: false, version_pin: '',
+    shared_storage: false, expose_projects: false, version_pin: '',
   };
   const result = { ...defaults };
   for (const key of Object.keys(defaults)) {
@@ -135,7 +135,8 @@ export class Manager {
     this.prefix = bundled;
     this.home = path.join(root, 'home');
     this.codexHome = path.join(this.home, '.codex');
-    this.workspace = path.join(root, 'workspaces', settings.workspace_directory);
+    this.workspaceRoot = settings.expose_projects ? '/config/workspaces' : path.join(root, 'workspaces');
+    this.workspace = path.join(this.workspaceRoot, settings.workspace_directory);
     this.state = { auth: 'unknown', remote: 'unknown', health: 'starting', cli: null,
       managed: null, running: null, latest: null, since: null, loginPending: false };
     this.env = {
@@ -151,8 +152,11 @@ export class Manager {
   }
 
   async init() {
-    for (const directory of [this.home, this.codexHome, this.workspace]) {
-      await fs.mkdir(directory, { recursive: true, mode: 0o700 });
+    for (const directory of [this.home, this.codexHome, this.workspaceRoot, this.workspace]) {
+      const mode = this.settings.expose_projects && directory === this.workspace ? 0o755 : 0o700;
+      await fs.mkdir(directory, { recursive: true, mode });
+      const info = await fs.lstat(directory);
+      if (!info.isDirectory() || info.isSymbolicLink()) throw new Error('Expected a real workspace or data directory.');
     }
     try {
       this.events = JSON.parse(await fs.readFile(path.join(this.root, 'events.json'), 'utf8'));

@@ -23,7 +23,7 @@ Save changes in the add-on’s **Configuration** tab and restart the add-on.
 | `auto_daemon_recovery` | `true` | Retry failed starts and recover after the managed daemon exits. Manual start remains available. |
 | `health_check_interval` | `30` | Seconds between background checks. Valid range is 10–300. |
 | `remote_control_startup` | `true` | Start remote control once ChatGPT authentication is detected. Changes made with Start and Stop apply until the add-on next boots. |
-| `workspace_directory` | `projects` | Directory name under `/data/private/workspaces`. Use letters, digits, dots, dashes, or underscores, beginning with a letter or digit. Changing the name switches workspaces. |
+| `workspace_directory` | `projects` | Directory name under the selected workspace root. Use letters, digits, dots, dashes, or underscores, beginning with a letter or digit. Changing the name switches workspaces. |
 | `log_verbosity` | `info` | Choose `error`, `info`, or `debug` for manager events. |
 | `shared_storage` | `false` | Let Codex read Home Assistant’s share directory at `/run/codex-shared/share`. The manager’s unprivileged account gains or loses traversal access after restart. Supervisor creates the read-only mount in both modes. |
 | `version_pin` | empty | Select an exact stable npm CLI version such as `0.177.1`. Clear it to resume tracking the latest compatible release. This option applies to the dashboard and terminal CLI. Upstream continues to manage daemon updates. |
@@ -42,6 +42,14 @@ The add-on bundles a known CLI release from the official npm package. Each npm c
 | Storage full | Stop the add-on before maintenance. Back it up, then remove unused projects or inactive CLI packages from the private data volume using trusted host maintenance tools. |
 
 **Download logs** exports structured manager events. Upstream stdout, stderr, terminal output, conversation text, credentials, and verification codes are excluded. Native Codex may keep its own private logs and session files. Treat the private data and backups as sensitive.
+
+## Projects in the Home Assistant editor
+
+Set `expose_projects: true` and restart to use the editor-visible workspace. In an editor that mounts app configurations, open `/addon_configs/<Codex Manager app ID>/workspaces/projects`. Inside Codex Manager the same folder is `/config/workspaces/projects`. If you changed `workspace_directory`, use that name in place of `projects`.
+
+Existing private projects remain in the previous workspace. To copy a project into the editor-visible workspace, open Codex Manager's terminal with **Workspace** selected and run `cp -R -n -- /data/private/workspaces/projects/my-project ./`, replacing `my-project` with your folder name. Turning off the setting returns to the private workspace.
+
+A ZIP placed in a project is an ordinary project file. Codex's resume feature looks for its own compatible session data in private storage. A transcript can provide context for a new chat. Keep credentials out of the editor-visible workspace.
 
 ## Projects and backups
 

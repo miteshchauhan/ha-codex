@@ -99,6 +99,7 @@ async function status() {
       ['Host memory available', size(d.memoryAvailable) + ' / ' + size(d.memoryTotal)],
       ['Container memory used', size(d.memoryUsed) + (d.memoryLimit == null ? '' : ' / ' + size(d.memoryLimit))],
       ['Storage available', size(d.storageAvailable) + ' / ' + size(d.storageTotal)],
+      ['Project workspace', data.workspace],
       ['Shared storage', data.shared ? 'Read-only at /run/codex-shared/share' : 'Off'],
     ]);
     showEvents(data.events);

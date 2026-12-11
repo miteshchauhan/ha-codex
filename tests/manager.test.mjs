@@ -19,6 +19,9 @@ test('validates native options and defaults to updates and recovery', () => {
   assert.equal(settings.auto_cli_updates, true);
   assert.equal(settings.auto_daemon_recovery, true);
   assert.equal(settings.shared_storage, false);
+  const exposed = new Manager('/data/private', options({ expose_projects: true }));
+  assert.equal(exposed.workspace, '/config/workspaces/projects');
+  assert.equal(exposed.codexHome, '/data/private/home/.codex');
   assert.throws(() => options({ workspace_directory: '../home' }));
   assert.throws(() => options({ version_pin: 'latest; arbitrary' }));
   assert.throws(() => options({ health_check_interval: 0 }));

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- Add an opt-in Home Assistant editor workspace for project files. Sign-in and sessions stay in private storage.
+
 ## 0.1.2
 
 - Show a QR code for the official device verification page during ChatGPT sign-in.
